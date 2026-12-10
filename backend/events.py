@@ -134,3 +134,13 @@ def delete_event(event_id: int, request: Request):
         if not cursor.rowcount:
             raise HTTPException(404, "Event not found")
     return Response(status_code=204)
+
+
+admin_router = APIRouter(prefix="/api/admin", tags=["Administration"], dependencies=[Depends(require_admin)])
+
+
+@admin_router.get("/events")
+def staff_inventory(request: Request):
+    with connect(request.app.state.database) as db:
+        rows = db.execute("SELECT * FROM events ORDER BY starts_at,id")
+        return [event_view(row) for row in rows]
