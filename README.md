@@ -91,4 +91,4 @@ Browser tests start a real HTTP server against a temporary database. The Windows
 
 **Windows follow-up.** ChatGPT Codex diagnosed the terminal network restriction, installed the pinned dependencies and ran the Windows suites. It reproduced and fixed a temporary SQLite connection leak in the rollback test fixture, strengthened the last-seat test to use two attendee accounts, checked the assessment requirements and updated the verification evidence and setup instructions.
 
-**Candidate reflection.** Pending the candidate's account of what they checked or changed and how AI affected their workflow. The [AI session checklist](prompts/README.md) tracks the conversation evidence needed for submission.
+**Candidate reflection.** Pending the candidate's account of what they checked or changed and how AI affected their workflow. The [AI session evidence](prompts/README.md) contains the recorded Windows Codex messages and a placeholder for the private conversation reference.

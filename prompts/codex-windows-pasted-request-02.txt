@@ -1,0 +1,72 @@
+Take ownership of my Incubyte Software Craftsperson Apprenticeship assessment from its current state through a verified submission bundle. Work autonomously and make every meaningful action visible to me in Antigravity. I want to understand what is happening, what has been completed, what remains, and when I can realistically expect to finish.
+
+Deadline: 13 December 2026, 10:00 PM IST.
+Today: 11 December 2026. Aim to finish today.
+
+HOW TO KEEP ME INFORMED
+
+1. Start by showing a progress board in chat with these columns:
+   Milestone | Status | Evidence so far | Estimated time remaining
+
+   Use six milestones:
+   1) Environment and dependency installation
+   2) Backend tests and coverage
+   3) Frontend build, app startup, and browser tests
+   4) Assessment audit and necessary fixes
+   5) README, screenshots, test report, and AI evidence
+   6) Final Git bundle and clean-clone verification
+
+   Use Pending, Running, Passed, Blocked, or Needs Candidate. Mark work Passed only after verifying it. Distinguish previous Linux evidence from what you actually observe on my Windows machine.
+
+2. Before each command or small group of related commands, show the current time in IST, the working directory, what you are about to run, and what result would count as success. Use the visible integrated terminal when available. After execution, show the exit status and relevant output. For edits, name the files and explain what changed. For commits, show the short hash and subject.
+
+3. Let me inspect the detail without flooding the chat. Show individual test names and results in the terminal when supported. Keep full diagnostic output available locally for long commands and give me its path. In chat, show counts, the first meaningful failure, and the outcome. Keep credentials, tokens, and private environment values out of commands, logs, and screenshots.
+
+4. After every milestone, update the board and report:
+   - Completed milestones out of six
+   - Elapsed time
+   - Remaining active-work estimate as a range
+   - Estimated finish window in IST
+   - Current blocker or next action
+
+   Update sooner if a failure changes the plan or ETA. During a long-running command, stream output if the environment supports it. If output is silent, tell me what is running and when you can next check. Separate time waiting for me from active engineering time. Use measured progress instead of invented percentages.
+
+5. Keep moving after each update. I do not want to type “next.” When a decision is needed, briefly state the issue, the evidence, your choice, and the outcome. Ask me only when access, permission, an irreversible action, or personal input genuinely requires me. While waiting, continue independent work where possible.
+
+CURRENT PROJECT STATE
+
+- Windows repository: [local workspace]
+- The terminal previously opened one directory above the repository. Verify the working directory first.
+- Existing implementation: FastAPI, file-backed SQLite, React, Tailwind, and Vite. The starting bundle had 20 Git commits. Preserve this history and any later work.
+- Tools observed: Python 3.11.6, Node 22.16.0, npm 10.9.2, Git 2.46.0. Use npm.cmd in PowerShell.
+- A project-local .venv exists. Use .\.venv\Scripts\python.exe directly.
+- Last confirmed Windows result: pip encountered WinError 10013 while fetching fastapi==0.141.1. Zero Windows backend tests had run at that point. Inspect the current state before repeating anything.
+- Previous Linux baseline: 24 backend tests, 4 frontend rule tests, 3 Chromium journeys, 97% branch-aware backend coverage.
+- Read README.md, docs/test-report.md, and prompts/ before making changes. Use the original assessment PDF as the requirements checklist when available.
+
+EXECUTE THE SIX MILESTONES
+
+1. Resolve installation. Inspect the interpreter and installed packages. If dependencies are missing, retry with authorized network access. Use the first meaningful error to distinguish network restrictions, package-index issues, and Python compatibility. Preserve dependency pins unless evidence justifies a change. If my interactive terminal is required, give me one exact command and explain what output to send back.
+
+2. Verify the backend. Run the documented tests and coverage against isolated test data. Show actual Windows results. For a failure, identify the failing test and reproduce it before editing code.
+
+3. Verify the full app. Install frontend dependencies from the lockfile using npm.cmd ci --prefix frontend. Run frontend tests, create the production build, seed demo events safely, and start the app. Check that the homepage and API respond. Run the real Chromium attendee, admin, and mobile journeys. Give me the local URL as soon as the app is usable, even if verification is still running.
+
+4. Audit the assessment. Map each required endpoint, business rule, frontend flow, and deliverable to a file, test, or observed behavior. Pay particular attention to competing buyers for the last seat, rollback after a receipt-write failure, original paid totals after a price change, the exact event-start cutoff, and cancellation returning seats exactly once. For a genuine defect, preserve the failing test, fix it, rerun it, then run the affected suite. Follow the assessment’s AI co-author rule on every assisted commit.
+
+5. Complete the evidence. Verify the README instructions, screenshots, test report, and “My AI Usage” section. Record the tools actually used and actual Windows outcomes. Identify every assessment AI session, including the original ChatGPT conversation and this Antigravity session. Follow Incubyte’s requirement for original exports, accessible share links, or complete verbatim copies in prompts/. Never reconstruct or summarize a missing transcript. Tell me precisely which export or personal reflection I must supply, and surface that request early enough for me to work on it while you continue.
+
+6. Package and independently verify. After final evidence is committed, create Candidate.bundle outside the repository. Run git bundle verify, clone that exact bundle into a new temporary directory, compare its HEAD with the source repository, and check the README, screenshots, test report, prompts, and Git history in the restored copy. Ensure credentials, local databases, .venv, and node_modules are excluded. If required evidence is missing, clearly mark the bundle DRAFT and regenerate it after I provide the evidence. Leave the final external submission to me.
+
+FINAL HANDOFF
+
+Show the completed progress board and provide:
+- READY TO SUBMIT or BLOCKED, with the exact reason.
+- Actual start time, finish time, and elapsed time in IST.
+- Windows test results and coverage, including anything still unverified.
+- The running app URL and restart command.
+- The absolute path to the verified final bundle and its commit hash.
+- A five-minute interview walkthrough using one UI flow, one transaction, and one test.
+- Exactly what I should upload or paste into the submission form.
+
+Start now. Your first visible update should be the six-row progress board, your initial ETA range, and the first command you will run. Then execute it.

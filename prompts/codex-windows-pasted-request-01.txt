@@ -1,0 +1,53 @@
+Act as my engineering partner for the Incubyte Software Craftsperson Apprenticeship assessment. Take ownership of the remaining work in this Windows workspace. I want a working application I can demonstrate, understand, and submit before 13 December 2026 at 10:00 PM IST.
+
+Continue from the current state. Run the commands, inspect their output, make routine engineering decisions yourself, fix recoverable failures, and verify the results. Give me brief updates at meaningful milestones. Do not stop after producing a plan or ask me to approve each step. When you face a decision, use the assessment requirements, the actual repository, and observed test results. Tell me the decision and its evidence briefly.
+
+CURRENT STATE
+
+- The actual repository is [local workspace]. The terminal previously opened one directory above it.
+- This is an existing implementation with 20 Git commits showing its development history. Preserve that history and any work I have added.
+- The stack is FastAPI, file-backed SQLite, React, Tailwind, and Vite.
+- Windows has Python 3.11.6, Node 22.16.0, npm 10.9.2, and Git 2.46.0. Use npm.cmd in PowerShell. A project-local .venv already exists. Call .\.venv\Scripts\python.exe directly.
+- The last confirmed Windows install attempt hit WinError 10013 while fetching fastapi==0.141.1. Zero Windows backend tests had run at that point. Check whether a later retry succeeded before repeating work.
+- The original Linux run passed 24 backend tests, 4 frontend rule tests, and 3 Chromium journeys, with 97% branch-aware backend coverage. These are reference results. Report Windows results separately.
+- The repository contains README.md, docs/test-report.md, screenshots, browser tests, and prompts/. Read them. If the original assessment PDF is available, use it as the authoritative checklist.
+
+WORK THROUGH THESE MILESTONES
+
+1. Establish the real blocker.
+   Enter the repository. Check git status, the active .venv interpreter, installed packages, and the requirement files. If dependencies are missing, attempt the install with normal authorized network access. Distinguish a restricted agent terminal, pip index or proxy issue, unavailable package, and actual Python incompatibility using the first meaningful error. Keep credentials out of logs. Preserve dependency pins unless there is verified evidence that a change is necessary. Keep Windows security settings intact. If only my interactive terminal can perform the install, give me one exact PowerShell command, explain why my action is needed, and continue any independent checks you can do.
+
+2. Run and verify the application on Windows.
+   Install the frontend from its lockfile with npm.cmd ci --prefix frontend. Run the backend tests with coverage, run the frontend tests, build the production SPA, and run the Chromium browser journeys. Use the project README for commands. Seed the demo events without resetting existing data. Start the app, verify the homepage and API respond, and give me the working local URL. Use disposable accounts and a temporary database for automated tests.
+
+3. Audit the assessment against actual behavior.
+   Check registration, login, protected routes, admin-only event management, unique event codes, and search by name, venue, category, date range, and price range. Check multi-ticket purchases, invalid counts, insufficient stock, past events, My Bookings, owner-only cancellation before the event starts, and exactly-once seat restoration. Verify the responsive attendee and admin interfaces, including sold-out and started-event controls.
+
+   Pay special attention to three demonstrations I can explain in an interview:
+   - Two buyers compete for one remaining seat. Exactly one succeeds.
+   - A booking retains its original paid total after an admin changes the event price.
+   - A failed receipt write leaves inventory unchanged.
+
+   For any genuine defect, reproduce it with a meaningful failing test, commit the test, fix the defect, rerun the relevant suite, and refactor if useful. Preserve genuine Red–Green–Refactor history. Add the required accurate AI co-author trailer to every AI-assisted commit. Avoid unrelated features or rewrites.
+
+4. Make the evidence accurate and complete.
+   Check the README setup instructions against the commands that actually worked on Windows. Record the actual test counts, coverage, browser results, and any remaining limitations. Verify the screenshots show the final app and refresh them if the UI changed. Update “My AI Usage” with the tools actually used and their contributions. Antigravity is the environment; only credit Gemini if Gemini actually participated.
+
+   Incubyte requires the original history of EVERY assessment AI session in prompts/, an accessible public share link, or a complete verbatim copy if export is unavailable. Include the original ChatGPT conversation and this Codex session. Never invent, summarize, reconstruct, or silently omit a transcript. If an export or my personal reflection requires me, finish the other work first and give me one short, precise request covering the missing items. Let me write my own reflection.
+
+5. Package the final deliverable.
+   Use the Git bundle submission route by default. Once the required evidence and final changes are committed, create Candidate.bundle outside the repository. Run git bundle verify, clone that exact bundle into a fresh temporary folder, confirm its HEAD matches the project, and check that the README, screenshots, test report, prompts, and Git history are present. Keep credentials, .venv, node_modules, and local databases out of the bundle.
+
+   If a personal evidence item is still missing, label the bundle a draft and regenerate it after I provide the item. Keep publication, paid deployment, and the final Google Form submission under my control. A live deployment is optional.
+
+FINAL HANDOFF
+
+Give me one concise handoff containing:
+- A verdict: READY TO SUBMIT or BLOCKED, with the exact reason.
+- The local app URL and how to restart it.
+- The Windows test results, coverage, and any fixes you made.
+- The absolute path to the verified final bundle and the verified commit hash.
+- A five-minute interview walkthrough using the actual app, one transaction, and one test.
+- Exactly what I must upload or paste into the submission form.
+
+Begin by checking the existing .venv and the outcome of the most recent install attempt. Continue through the milestones without waiting for me to say “next.”

@@ -32,7 +32,7 @@ The suites emitted a Starlette deprecation warning for `httpx` in its test clien
 | One winner for the last seat and a complete rollback if receipt writing fails | `BEGIN IMMEDIATE` in [storage.py](../backend/storage.py), [booking transaction](../backend/bookings.py), and the competing-buyer and forced-write-failure tests |
 | React, HTML5, CSS3 and Tailwind SPA, responsive attendee and staff controls | [Frontend source](../frontend/src), production Vite build, three [Chromium journeys](../browser_tests/test_journeys.py), and the supplemental Windows check |
 | Setup instructions, screenshots, test report, and fresh TDD history | [README](../README.md), [screenshots](screenshots/), this report, and Red–Green–Refactor commits in Git |
-| Original AI histories and candidate reflection | [AI evidence checklist](../prompts/README.md) and [My AI Usage](../README.md#my-ai-usage). Candidate input is pending. |
+| Original AI histories and candidate reflection | [AI session evidence](../prompts/README.md) includes the recorded Windows Codex messages with personal details redacted and a placeholder for the private conversation reference. The [candidate reflection](../README.md#my-ai-usage) is pending. |
 
 ## Original Linux baseline · 10 December 2026
 
