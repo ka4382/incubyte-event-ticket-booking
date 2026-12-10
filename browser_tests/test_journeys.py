@@ -107,6 +107,11 @@ class BrowserJourneys(unittest.TestCase):
         receipt.get_by_role("button", name="Cancel booking").click()
         p.get_by_role("dialog").get_by_role("button", name="Confirm cancellation").click()
         expect(receipt).to_contain_text("Cancelled")
+        # Switch only after the old view is fully loaded.
+        p.get_by_role("button", name="Explore", exact=True).click()
+        expect(p.get_by_role("article").filter(has_text="After Hours Quartet")).to_be_visible()
+        p.get_by_role("button", name="My bookings", exact=True).click()
+        expect(p.get_by_role("article")).to_contain_text("Cancelled")
         p.reload()
         p.get_by_role("button", name="My bookings", exact=True).click()
         expect(p.get_by_role("article")).to_contain_text("Cancelled")
