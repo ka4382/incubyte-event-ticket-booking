@@ -49,3 +49,21 @@ def book(event_id: int, body: Purchase, request: Request, user=Depends(current_u
             (user["id"], event_id, body.tickets, event["price_minor"] * body.tickets, now),
         )
         return receipt_view(db.execute(RECEIPTS + " WHERE b.id=?", (cursor.lastrowid,)).fetchone())
+
+
+@router.post("/bookings/{booking_id}/cancel")
+def cancel(booking_id: int, request: Request, user=Depends(current_user)):
+    with connect(request.app.state.database) as db:
+        db.execute("BEGIN IMMEDIATE")
+        row = db.execute(RECEIPTS + " WHERE b.id=?", (booking_id,)).fetchone()
+        if row is None:
+            raise HTTPException(404, "Booking not found")
+        if row["user_id"] != user["id"]:
+            raise HTTPException(403, "Only the booking owner can cancel")
+        if row["status"] == "cancelled":
+            raise HTTPException(409, "Booking was already cancelled")
+        if row["starts_at"] <= timestamp(request.app.state.clock()):
+            raise HTTPException(409, "The event has started; cancellation is closed")
+        db.execute("UPDATE bookings SET status='cancelled' WHERE id=?", (booking_id,))
+        db.execute("UPDATE events SET seats_available=seats_available+? WHERE id=?", (row["tickets"], row["event_id"]))
+        return receipt_view(db.execute(RECEIPTS + " WHERE b.id=?", (booking_id,)).fetchone())
