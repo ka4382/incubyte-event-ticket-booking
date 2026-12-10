@@ -1,7 +1,12 @@
 from datetime import datetime, timezone
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+from backend import auth
+from backend.storage import initialize
 
 
 def utc_now():
@@ -9,4 +14,20 @@ def utc_now():
 
 
 def create_app(database: Path, clock=utc_now):
-    return FastAPI(title="Ticket Desk", version="1.0")
+    initialize(database)
+    app = FastAPI(title="Ticket Desk", version="1.0")
+    app.state.database = database
+    app.state.clock = clock
+    app.include_router(auth.router)
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request: Request, error: RequestValidationError):
+        messages = [f"{'.'.join(map(str, item['loc'][1:]))}: {item['msg']}" for item in error.errors()]
+        return JSONResponse(status_code=422, content={"detail": " | ".join(messages)})
+
+    return app
+
+
+def create_default_app():
+    import os
+    return create_app(Path(os.environ.get("TICKET_DB", "data/tickets.sqlite3")))
