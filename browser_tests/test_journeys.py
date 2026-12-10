@@ -10,7 +10,6 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import uvicorn
-from fastapi.staticfiles import StaticFiles
 from fastapi.testclient import TestClient
 from playwright.sync_api import expect, sync_playwright
 
@@ -26,8 +25,7 @@ class BrowserJourneys(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
         db = Path(temp.name) / "journeys.sqlite3"
-        app = create_app(db)
-        app.mount("/", StaticFiles(directory=ROOT / "frontend" / "dist", html=True))
+        app = create_app(db, frontend_dist=ROOT / "frontend" / "dist")
         cls.secret = secrets.token_urlsafe(20)
         creds = Registration(email="staff@example.test", password=cls.secret)
         create_user(db, creds, "admin")

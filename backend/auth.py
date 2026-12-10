@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import re
 import secrets
 import sqlite3
 from datetime import timedelta
@@ -22,7 +23,6 @@ class Credentials(BaseModel):
     @field_validator("email")
     @classmethod
     def normalize_email(cls, value):
-        import re
         value = value.strip().casefold()
         if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", value):
             raise ValueError("Enter a valid email address")
