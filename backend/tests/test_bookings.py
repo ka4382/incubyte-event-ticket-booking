@@ -69,20 +69,31 @@ class BookingTests(EventCase):
         self.assertEqual([], self.bookings())
 
     def test_competing_requests_cannot_sell_the_same_last_seat(self):
-        self.book(2).raise_for_status()
+        earlier_receipt = self.book(2).raise_for_status().json()
+        second_email = "second-buyer@example.test"
+        self.register(second_email).raise_for_status()
+        buyers = (self.user, self.login(second_email))
         gate = Barrier(2)
 
-        def attempt(_):
+        def attempt(headers):
             with TestClient(self.client.app) as client:
                 gate.wait(timeout=5)
                 return client.post(
-                    self.path, headers=self.user, json={"tickets": 1}
-                ).status_code
+                    self.path, headers=headers, json={"tickets": 1}
+                )
 
         with ThreadPoolExecutor(max_workers=2) as pool:
-            self.assertEqual([201, 409], sorted(pool.map(attempt, range(2))))
+            results = list(pool.map(attempt, buyers))
+        self.assertEqual([201, 409], sorted(result.status_code for result in results))
         self.assertEqual(0, self.seats())
-        self.assertEqual(3, sum(b["tickets"] for b in self.bookings()))
+        for headers, result in zip(buyers, results, strict=True):
+            new_receipts = [
+                receipt
+                for receipt in self.bookings(headers)
+                if receipt["id"] != earlier_receipt["id"]
+            ]
+            expected = [result.json()] if result.status_code == 201 else []
+            self.assertEqual(expected, new_receipts)
 
     def test_receipt_write_failure_rolls_back_inventory(self):
         with connect(self.database) as db:
