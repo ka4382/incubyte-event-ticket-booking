@@ -3,7 +3,7 @@ from pydantic import BaseModel, ConfigDict
 
 from backend.auth import current_user
 from backend.events import Count, event_row, money
-from backend.storage import connect, timestamp
+from backend.storage import connect, timestamp, write_transaction
 
 router = APIRouter(prefix="/api", tags=["Bookings"])
 
@@ -24,6 +24,13 @@ def receipt_view(row):
     return data
 
 
+def booking_row(db, booking_id):
+    row = db.execute(RECEIPTS + " WHERE b.id=?", (booking_id,)).fetchone()
+    if row is None:
+        raise HTTPException(404, "Booking not found")
+    return row
+
+
 @router.get("/bookings/me")
 def my_bookings(request: Request, user=Depends(current_user)):
     with connect(request.app.state.database) as db:
@@ -33,9 +40,7 @@ def my_bookings(request: Request, user=Depends(current_user)):
 
 @router.post("/events/{event_id}/book", status_code=201)
 def book(event_id: int, body: Purchase, request: Request, user=Depends(current_user)):
-    with connect(request.app.state.database) as db:
-        # Acquire the write lock before checking time, stock, and the price being charged.
-        db.execute("BEGIN IMMEDIATE")
+    with write_transaction(request.app.state.database) as db:
         now = timestamp(request.app.state.clock())
         event = event_row(db, event_id)
         if event["starts_at"] <= now:
@@ -48,16 +53,13 @@ def book(event_id: int, body: Purchase, request: Request, user=Depends(current_u
                VALUES(?,?,?,?,?,'confirmed')""",
             (user["id"], event_id, body.tickets, event["price_minor"] * body.tickets, now),
         )
-        return receipt_view(db.execute(RECEIPTS + " WHERE b.id=?", (cursor.lastrowid,)).fetchone())
+        return receipt_view(booking_row(db, cursor.lastrowid))
 
 
 @router.post("/bookings/{booking_id}/cancel")
 def cancel(booking_id: int, request: Request, user=Depends(current_user)):
-    with connect(request.app.state.database) as db:
-        db.execute("BEGIN IMMEDIATE")
-        row = db.execute(RECEIPTS + " WHERE b.id=?", (booking_id,)).fetchone()
-        if row is None:
-            raise HTTPException(404, "Booking not found")
+    with write_transaction(request.app.state.database) as db:
+        row = booking_row(db, booking_id)
         if row["user_id"] != user["id"]:
             raise HTTPException(403, "Only the booking owner can cancel")
         if row["status"] == "cancelled":
@@ -66,4 +68,4 @@ def cancel(booking_id: int, request: Request, user=Depends(current_user)):
             raise HTTPException(409, "The event has started; cancellation is closed")
         db.execute("UPDATE bookings SET status='cancelled' WHERE id=?", (booking_id,))
         db.execute("UPDATE events SET seats_available=seats_available+? WHERE id=?", (row["tickets"], row["event_id"]))
-        return receipt_view(db.execute(RECEIPTS + " WHERE b.id=?", (booking_id,)).fetchone())
+        return receipt_view(booking_row(db, booking_id))
