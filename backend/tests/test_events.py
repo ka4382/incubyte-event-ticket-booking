@@ -23,6 +23,13 @@ class EventTests(EventCase):
             self.assertEqual(409, response.status_code)
             self.assertIn("code", response.json()["detail"].lower())
 
+    def test_admin_inventory_includes_past_events_and_rejects_regular_users(self):
+        self.add_event(event_code="ARCHIVE", starts_at="2029-01-01T12:00:00Z")
+        self.assertEqual(403, self.client.get("/api/admin/events", headers=self.user).status_code)
+        rows = self.client.get("/api/admin/events", headers=self.admin)
+        self.assertEqual(200, rows.status_code)
+        self.assertEqual(["ARCHIVE"], [row["event_code"] for row in rows.json()])
+
     def test_admin_edits_adds_seats_and_deletes(self):
         event = self.add_event()
         path = f"/api/events/{event['id']}"
