@@ -1,5 +1,41 @@
 # Executed test report
 
+## Windows verification · 11 December 2026
+
+Verified the production build and the backend test changes through commit `80fb9f8` on Windows. The environment used Python 3.11.6, Node 22.16.0, npm 10.9.2, Playwright 1.62.0, and Google Chrome 159.0.8154.58.
+
+| Check | Observed Windows result |
+| --- | --- |
+| Python dependencies | Pinned requirements installed. `pip check` reported no broken requirements. |
+| Backend | 24 passed in 19.915 seconds |
+| Backend branch-aware coverage | 97%, with 311 statements and 48 branches in scope |
+| Frontend | 4 passed from the lockfile installation |
+| Vite production build | Passed with Vite 7.3.8 |
+| Chromium journeys | 3 passed in 16.689 seconds |
+| Supplemental Chromium check | Passed at 390 px. The staff form fit the viewport, attendees had no Manage control, a started event's Book button was disabled, and the receipt's Cancel control disappeared. |
+| Seed and local HTTP | Seed succeeded. Homepage, built JavaScript and `/openapi.json` returned 200. The signed-out events route returned 401. |
+
+The initial pip request hit `WinError 10013` in the restricted terminal. Installation succeeded with network access using the existing Python 3.11.6 environment and the original dependency pins. The first backend run hit `WinError 32` when the rollback fixture's open SQLite connection prevented Windows from removing its temporary database. The existing test reproduced it in isolation, then passed after the fixture adopted the shared connection helper in `a355730`. The test still forces the receipt insert to fail and checks both inventory and booking records. Commit `80fb9f8` verifies that two distinct signed-in attendees race for the final seat and only the winner receives the new receipt.
+
+The suites emitted a Starlette deprecation warning for `httpx` in its test client. The test runs completed successfully with the pinned version. The four included screenshots were visually checked against the attendee and staff views exercised on Windows.
+
+### Assessment checklist
+
+| Requirement | Evidence |
+| --- | --- |
+| Register and log in, protect authenticated routes, preserve sessions on restart | `POST /api/auth/register`, `POST /api/auth/login`, `backend/auth.py`, [authentication tests](../backend/tests/test_auth.py), and the Chromium attendee journey |
+| List upcoming events and search by name, venue, category, date range and price range | `GET /api/events`, `GET /api/events/search`, [event tests](../backend/tests/test_events.py), [frontend rule tests](../frontend/tests/rules.test.mjs), and Chromium catalog filtering |
+| Admin-only create, edit, delete and add seats, with unique event codes | `POST /api/events`, `PUT` and `DELETE /api/events/{id}`, `POST /api/events/{id}/add-seats`, [event tests](../backend/tests/test_events.py), and the Chromium staff journey |
+| Buy several tickets, reject invalid counts or insufficient stock, and reject an event at or after its start | `POST /api/events/{id}/book`, [booking tests](../backend/tests/test_bookings.py), and the Chromium two-ticket checkout |
+| Persist the booking, its original paid total, and its owner | `GET /api/bookings/me`, [booking tests](../backend/tests/test_bookings.py), SQLite receipt records, and the Chromium My Bookings journey |
+| Cancel before the event starts, only as the owner, returning the seats once | `POST /api/bookings/{id}/cancel`, [cancellation tests](../backend/tests/test_cancellation.py), and the Chromium cancellation and reload journey |
+| One winner for the last seat and a complete rollback if receipt writing fails | `BEGIN IMMEDIATE` in [storage.py](../backend/storage.py), [booking transaction](../backend/bookings.py), and the competing-buyer and forced-write-failure tests |
+| React, HTML5, CSS3 and Tailwind SPA, responsive attendee and staff controls | [Frontend source](../frontend/src), production Vite build, three [Chromium journeys](../browser_tests/test_journeys.py), and the supplemental Windows check |
+| Setup instructions, screenshots, test report, and fresh TDD history | [README](../README.md), [screenshots](screenshots/), this report, and Red–Green–Refactor commits in Git |
+| Original AI histories and candidate reflection | [AI evidence checklist](../prompts/README.md) and [My AI Usage](../README.md#my-ai-usage). Candidate input is pending. |
+
+## Original Linux baseline · 10 December 2026
+
 Run on 10 December 2026 from a clean clone of commit `a11a4ac`. This historical identifier predates the privacy redaction. Python 3.12.16, Node 24.22.3, Chromium 158.0.8127.0 and Playwright 1.62.0 ran on Linux. Python dependencies were installed into a new virtual environment. The frontend was installed from its lockfile with `npm ci`. The locally installed Chromium binary was selected with `CHROMIUM_PATH`.
 
 | Check | Result |
@@ -10,13 +46,13 @@ Run on 10 December 2026 from a clean clone of commit `a11a4ac`. This historical 
 | Vite production build | Passed |
 | Backend branch-aware coverage | 97% |
 
-## What the tests demonstrate
+### What the tests demonstrate
 
 Two requests compete for one final seat using distinct clients and a coordination barrier. Exactly one request receives a receipt and inventory reaches zero. A SQLite test trigger interrupts the receipt insert in another scenario, and the test verifies that the seat count remains intact. Two concurrent cancellations credit the inventory once. Additional cases cover a price change after purchase, the exact start instant, the five search dimensions, authorization, and a database reopen.
 
 The browser journeys exercise the production build over HTTP. They cover registration, login, filters, sold-out state, multi-ticket purchase, owner cancellation, persistence after reload, navigation between loaded views, staff creation, editing, seat additions, deletion, and a 390-pixel mobile viewport.
 
-## Backend test output
+### Backend test output
 
 ```text
 test_email_identity_is_case_insensitive_and_unique (test_auth.AuthenticationTests.test_email_identity_is_case_insensitive_and_unique) ... ok
@@ -50,7 +86,7 @@ Ran 24 tests in 27.593s
 OK
 ```
 
-## Coverage output
+### Coverage output
 
 The denominator includes all backend application modules and the local administrator CLI. Coverage.py combines statement and branch execution.
 
@@ -68,7 +104,7 @@ backend/storage.py       23      0      0      0   100%
 TOTAL                   311      9     48      3    97%
 ```
 
-## Frontend test output
+### Frontend test output
 
 ```text
 ✔ booking closes at the exact start or when sold out (1.342013ms)
@@ -85,7 +121,7 @@ TOTAL                   311      9     48      3    97%
 ℹ duration_ms 152.829682
 ```
 
-## Chromium output
+### Chromium output
 
 ```text
 test_admin_creates_updates_adds_seats_and_deletes (test_journeys.BrowserJourneys.test_admin_creates_updates_adds_seats_and_deletes) ... ok

@@ -6,13 +6,13 @@ A full-stack event ticket booking application built for the Incubyte Software Cr
 
 ## Run it on Windows
 
-Use Git, Python 3.12, Node.js 22.12 or newer, and npm. Node 24 was used for verification. Run the following in PowerShell from the cloned repository root.
+Use Git, Python 3.11 or 3.12, Node.js 22.12 or newer, and npm. The Windows run used Python 3.11.6, Node 22.16.0, and npm 10.9.2. Run these commands in PowerShell from the cloned repository root. `npm.cmd` works with PowerShell's default script restrictions, and the Python commands use the virtual environment directly.
 
 ```powershell
-py -3.12 -m venv .venv
+python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-npm ci --prefix frontend
-npm run build --prefix frontend
+npm.cmd ci --prefix frontend
+npm.cmd run build --prefix frontend
 .\.venv\Scripts\python.exe -m backend.manage seed
 .\.venv\Scripts\python.exe -m uvicorn backend.app:create_default_app --factory --port 8000
 ```
@@ -27,9 +27,9 @@ To try staff operations, open a second terminal at the same repository root. Cho
 
 Sign out of the attendee account, then sign in as that administrator and choose **Manage**. Public registration always creates an attendee.
 
-**macOS or Linux.** Create the environment with `python3.12 -m venv .venv`. Use `.venv/bin/python` wherever the Windows commands use `.\.venv\Scripts\python.exe`. The npm commands are identical.
+**macOS or Linux.** Create the environment with `python3.12 -m venv .venv`. Use `.venv/bin/python` in place of `.\.venv\Scripts\python.exe` and `npm` in place of `npm.cmd`.
 
-**Live frontend editing.** Run the API on port 8000, then execute `npm run dev --prefix frontend` from a second terminal. Open the local address printed by Vite. The dev server proxies `/api` to port 8000. For the single-server version, rebuild the frontend and restart the API. Interactive API documentation is available at [OpenAPI /docs](http://127.0.0.1:8000/docs).
+**Live frontend editing.** Run the API on port 8000, then execute `npm.cmd run dev --prefix frontend` from a second PowerShell terminal. Open the local address printed by Vite. The dev server proxies `/api` to port 8000. For the single-server version, rebuild the frontend and restart the API. Interactive API documentation is available at [OpenAPI /docs](http://127.0.0.1:8000/docs).
 
 ## Review the implementation
 
@@ -67,13 +67,13 @@ From the repository root, after the setup steps above:
 ```powershell
 .\.venv\Scripts\python.exe -m coverage run -m unittest discover -s backend/tests -v
 .\.venv\Scripts\python.exe -m coverage report -m
-npm test --prefix frontend
-npm run build --prefix frontend
-.\.venv\Scripts\python.exe -m playwright install chromium
+npm.cmd test --prefix frontend
+npm.cmd run build --prefix frontend
+$env:CHROMIUM_PATH = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 .\.venv\Scripts\python.exe -m unittest discover -s browser_tests -v
 ```
 
-Browser tests start a real HTTP server against a temporary database. To use an existing Chromium binary, set `CHROMIUM_PATH` to its executable. Set `TICKET_SCREENSHOTS` to a directory to regenerate screenshots. A GitHub Actions workflow runs the same suites on pushes and pull requests. See the [executed test report](docs/test-report.md).
+Browser tests start a real HTTP server against a temporary database. The Windows run used the installed Chrome shown above. Set `CHROMIUM_PATH` to your browser's executable if it lives elsewhere. To use bundled Chromium, leave `CHROMIUM_PATH` unset and run `.\.venv\Scripts\python.exe -m playwright install chromium` before the browser suite. Set `TICKET_SCREENSHOTS` to a directory to regenerate screenshots. A GitHub Actions workflow runs the same suites on pushes and pull requests. See the [executed test report](docs/test-report.md).
 
 ## Screenshots
 
@@ -85,10 +85,10 @@ Browser tests start a real HTTP server against a temporary database. To use an e
 
 ## My AI Usage
 
-**ChatGPT Codex** read the supplied assessment, job description and résumé, proposed a Python and React stack, wrote the original implementation and tests, ran them, and prepared this technical handoff. It created the initial commits under its own author identity with a co-author trailer. The codebase did not originate from another kata. Gemini had not been used at the time this handoff was prepared.
+**Original build.** ChatGPT Codex read the supplied assessment, job description and résumé, proposed the Python and React stack, wrote the initial implementation and tests, ran them on Linux, and prepared the original handoff. The original commits record the AI co-author.
 
 **How the work was checked.** The assistant first ran failing contracts for authentication, event management, purchases and cancellations. It then implemented each feature and extracted the shared transaction boundary after the suite passed. Chromium automation drove the real attendee and staff interfaces and captured the screenshots. An additional navigation test reproduced a blank page when switching between two already-loaded views. The fix associates each data response with the route that requested it.
 
-**Reflection on the workflow.** AI accelerated the initial implementation and made it economical to try failures that are awkward to reproduce manually. A working purchase demo alone would have missed both the two-buyer race and the stale-view bug. The executable examples supplied evidence for those decisions. Reading the transaction and reproducing those cases are important parts of taking ownership of this submission.
+**Windows follow-up.** ChatGPT Codex diagnosed the terminal network restriction, installed the pinned dependencies and ran the Windows suites. It reproduced and fixed a temporary SQLite connection leak in the rollback test fixture, strengthened the last-seat test to use two attendee accounts, checked the assessment requirements and updated the verification evidence and setup instructions.
 
-**Candidate handoff.** Before submission, add the original history of this conversation and any subsequent sessions to [prompts/](prompts/README.md), supplement this section with what you personally checked or changed and how AI affected your work, and record any further tools actually used. Keep the original Red–Green–Refactor commits when cloning or publishing.
+**Candidate reflection.** Pending the candidate's account of what they checked or changed and how AI affected their workflow. The [AI session checklist](prompts/README.md) tracks the conversation evidence needed for submission.
