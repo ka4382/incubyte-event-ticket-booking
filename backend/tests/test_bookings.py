@@ -1,10 +1,10 @@
-import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from threading import Barrier
 
 from fastapi.testclient import TestClient
 
+from backend.storage import connect
 from backend.tests.support import EventCase
 
 
@@ -85,7 +85,7 @@ class BookingTests(EventCase):
         self.assertEqual(3, sum(b["tickets"] for b in self.bookings()))
 
     def test_receipt_write_failure_rolls_back_inventory(self):
-        with sqlite3.connect(self.database) as db:
+        with connect(self.database) as db:
             db.execute("""CREATE TRIGGER simulate_io_failure BEFORE INSERT ON bookings
                           BEGIN SELECT RAISE(ABORT, 'simulated write failure'); END""")
         with TestClient(self.client.app, raise_server_exceptions=False) as client:
