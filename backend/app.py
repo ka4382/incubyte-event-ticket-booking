@@ -5,7 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from backend import auth
+from backend import auth, events
 from backend.storage import initialize
 
 
@@ -19,6 +19,7 @@ def create_app(database: Path, clock=utc_now):
     app.state.database = database
     app.state.clock = clock
     app.include_router(auth.router)
+    app.include_router(events.router)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, error: RequestValidationError):
