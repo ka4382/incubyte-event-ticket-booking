@@ -20,3 +20,14 @@ CREATE TABLE IF NOT EXISTS events (
     seats_available INTEGER NOT NULL CHECK (seats_available >= 0)
 );
 CREATE INDEX IF NOT EXISTS events_schedule ON events(starts_at);
+CREATE TABLE IF NOT EXISTS bookings (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    event_id INTEGER NOT NULL REFERENCES events(id),
+    tickets INTEGER NOT NULL CHECK(tickets > 0),
+    total_minor INTEGER NOT NULL CHECK(total_minor >= 0),
+    booked_at TEXT NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('confirmed','cancelled'))
+);
+CREATE INDEX IF NOT EXISTS bookings_owner ON bookings(user_id, booked_at DESC);
+CREATE INDEX IF NOT EXISTS bookings_event ON bookings(event_id);

@@ -9,7 +9,7 @@ from backend.auth import current_user, require_admin
 from backend.storage import connect, timestamp
 
 router = APIRouter(prefix="/api/events", tags=["Events"], dependencies=[Depends(current_user)])
-Price = Annotated[Decimal, Field(ge=0, max_digits=10, decimal_places=2)]
+Price = Annotated[Decimal, Field(ge=0, max_digits=9, decimal_places=2)]
 Text = Annotated[str, Field(min_length=1, max_length=160)]
 Count = Annotated[int, Field(strict=True, ge=1, le=2_000_000_000)]
 Stock = Annotated[int, Field(strict=True, ge=0, le=2_000_000_000)]
