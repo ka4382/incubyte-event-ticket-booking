@@ -34,7 +34,9 @@ class Registration(Credentials):
 
 
 def password_digest(password, salt):
-    return hashlib.scrypt(password.encode(), salt=salt, n=2**15, r=8, p=3, maxmem=64 << 20).hex()
+    return hashlib.scrypt(
+        password.encode(), salt=salt, n=2**15, r=8, p=3, maxmem=64 << 20
+    ).hex()
 
 
 def create_user(path, credentials, role="user"):
@@ -55,17 +57,24 @@ def token_hash(raw):
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
-def current_user(request: Request, credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
+def current_user(
+    request: Request, credentials: HTTPAuthorizationCredentials | None = Depends(bearer)
+):
     if credentials:
         with connect(request.app.state.database) as db:
             row = db.execute(
                 """SELECT users.id,email,role FROM sessions JOIN users ON users.id=sessions.user_id
                    WHERE token_hash=? AND expires_at>?""",
-                (token_hash(credentials.credentials), timestamp(request.app.state.clock())),
+                (
+                    token_hash(credentials.credentials),
+                    timestamp(request.app.state.clock()),
+                ),
             ).fetchone()
             if row:
                 return dict(row)
-    raise HTTPException(401, "Sign in to continue", headers={"WWW-Authenticate": "Bearer"})
+    raise HTTPException(
+        401, "Sign in to continue", headers={"WWW-Authenticate": "Bearer"}
+    )
 
 
 def require_admin(user=Depends(current_user)):
@@ -84,14 +93,24 @@ def login(body: Credentials, request: Request):
     with connect(request.app.state.database) as db:
         user = db.execute("SELECT * FROM users WHERE email=?", (body.email,)).fetchone()
         # Do comparable password work even when there is no matching account.
-        salt, expected = user["password_hash"].split(".") if user else ("00" * 16, "00" * 64)
+        salt, expected = (
+            user["password_hash"].split(".") if user else ("00" * 16, "00" * 64)
+        )
         actual = password_digest(body.password, bytes.fromhex(salt))
         if not hmac.compare_digest(actual, expected) or user is None:
             raise HTTPException(401, "Email or password is incorrect")
         raw = secrets.token_urlsafe(32)
         expiry = request.app.state.clock() + timedelta(hours=12)
-        db.execute("INSERT INTO sessions VALUES(?,?,?)", (token_hash(raw), user["id"], timestamp(expiry)))
-    return {"access_token": raw, "token_type": "bearer", "role": user["role"], "email": user["email"]}
+        db.execute(
+            "INSERT INTO sessions VALUES(?,?,?)",
+            (token_hash(raw), user["id"], timestamp(expiry)),
+        )
+    return {
+        "access_token": raw,
+        "token_type": "bearer",
+        "role": user["role"],
+        "email": user["email"],
+    }
 
 
 @router.get("/me")

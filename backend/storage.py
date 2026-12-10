@@ -29,4 +29,6 @@ def initialize(path: Path):
     path.parent.mkdir(parents=True, exist_ok=True)
     with connect(path) as db:
         db.execute("PRAGMA journal_mode = WAL")
-        db.executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
+        db.executescript(
+            Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
+        )

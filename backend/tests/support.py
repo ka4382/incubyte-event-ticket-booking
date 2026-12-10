@@ -33,19 +33,31 @@ class EventCase(ApiCase):
     def setUp(self):
         super().setUp()
         from backend.auth import Registration, create_user
-        create_user(self.database, Registration(**self.credentials("admin@example.test")), role="admin")
+
+        create_user(
+            self.database,
+            Registration(**self.credentials("admin@example.test")),
+            role="admin",
+        )
         self.admin = self.login("admin@example.test")
         self.register()
         self.user = self.login()
 
     def event_body(self, **options):
         return {
-            "event_code": "NIGHT-01", "name": "Night Assembly", "venue": "Hall One",
-            "category": "concert", "starts_at": "2030-04-03T19:00:00+05:30",
-            "ticket_price": "199.95", "seats_available": 3, **options,
+            "event_code": "NIGHT-01",
+            "name": "Night Assembly",
+            "venue": "Hall One",
+            "category": "concert",
+            "starts_at": "2030-04-03T19:00:00+05:30",
+            "ticket_price": "199.95",
+            "seats_available": 3,
+            **options,
         }
 
     def add_event(self, **options):
-        response = self.client.post("/api/events", json=self.event_body(**options), headers=self.admin)
+        response = self.client.post(
+            "/api/events", json=self.event_body(**options), headers=self.admin
+        )
         self.assertEqual(201, response.status_code, response.text)
         return response.json()

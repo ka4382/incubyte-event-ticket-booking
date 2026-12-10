@@ -23,7 +23,9 @@ class BookingTests(EventCase):
         return response.json()
 
     def seats(self):
-        return self.client.get("/api/events", headers=self.user).json()[0]["seats_available"]
+        return self.client.get("/api/events", headers=self.user).json()[0][
+            "seats_available"
+        ]
 
     def test_purchase_records_owner_time_status_and_original_total(self):
         response = self.book(2)
@@ -37,7 +39,9 @@ class BookingTests(EventCase):
         self.assertEqual(1, self.seats())
         update = self.event_body(ticket_price="300.00")
         del update["seats_available"]
-        self.client.put(self.path.removesuffix("/book"), headers=self.admin, json=update).raise_for_status()
+        self.client.put(
+            self.path.removesuffix("/book"), headers=self.admin, json=update
+        ).raise_for_status()
         self.assertEqual("399.90", self.bookings()[0]["total_price"])
         self.assertEqual([], self.bookings(self.admin))
 
@@ -45,13 +49,17 @@ class BookingTests(EventCase):
         for value in (0, -1, 1.5, "2", True, None, 4):
             with self.subTest(value=value):
                 result = self.book(value)
-                self.assertEqual(409 if type(value) is int and value == 4 else 422, result.status_code)
+                self.assertEqual(
+                    409 if type(value) is int and value == 4 else 422,
+                    result.status_code,
+                )
                 self.assertTrue(result.json()["detail"])
                 self.assertEqual(3, self.seats())
         self.assertEqual([], self.bookings())
 
     def test_event_cannot_be_booked_at_or_after_start(self):
         from datetime import timedelta
+
         start = datetime.fromisoformat(self.event["starts_at"])
         for when in (start, start + timedelta(seconds=1)):
             self.now = when
@@ -63,10 +71,14 @@ class BookingTests(EventCase):
     def test_competing_requests_cannot_sell_the_same_last_seat(self):
         self.book(2).raise_for_status()
         gate = Barrier(2)
+
         def attempt(_):
             with TestClient(self.client.app) as client:
                 gate.wait(timeout=5)
-                return client.post(self.path, headers=self.user, json={"tickets": 1}).status_code
+                return client.post(
+                    self.path, headers=self.user, json={"tickets": 1}
+                ).status_code
+
         with ThreadPoolExecutor(max_workers=2) as pool:
             self.assertEqual([201, 409], sorted(pool.map(attempt, range(2))))
         self.assertEqual(0, self.seats())
@@ -77,14 +89,31 @@ class BookingTests(EventCase):
             db.execute("""CREATE TRIGGER simulate_io_failure BEFORE INSERT ON bookings
                           BEGIN SELECT RAISE(ABORT, 'simulated write failure'); END""")
         with TestClient(self.client.app, raise_server_exceptions=False) as client:
-            self.assertEqual(500, client.post(self.path, headers=self.user, json={"tickets": 1}).status_code)
+            self.assertEqual(
+                500,
+                client.post(
+                    self.path, headers=self.user, json={"tickets": 1}
+                ).status_code,
+            )
         self.assertEqual(3, self.seats())
         self.assertEqual([], self.bookings())
 
     def test_authentication_missing_event_and_preserving_receipt_history(self):
-        self.assertEqual(401, self.client.post(self.path, json={"tickets": 1}).status_code)
+        self.assertEqual(
+            401, self.client.post(self.path, json={"tickets": 1}).status_code
+        )
         self.assertEqual(401, self.client.get("/api/bookings/me").status_code)
-        self.assertEqual(404, self.client.post("/api/events/999/book", json={"tickets": 1}, headers=self.user).status_code)
+        self.assertEqual(
+            404,
+            self.client.post(
+                "/api/events/999/book", json={"tickets": 1}, headers=self.user
+            ).status_code,
+        )
         self.book().raise_for_status()
-        self.assertEqual(409, self.client.delete(self.path.removesuffix("/book"), headers=self.admin).status_code)
+        self.assertEqual(
+            409,
+            self.client.delete(
+                self.path.removesuffix("/book"), headers=self.admin
+            ).status_code,
+        )
         self.assertEqual(1, len(self.bookings()))

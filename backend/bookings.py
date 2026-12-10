@@ -34,7 +34,10 @@ def booking_row(db, booking_id):
 @router.get("/bookings/me")
 def my_bookings(request: Request, user=Depends(current_user)):
     with connect(request.app.state.database) as db:
-        rows = db.execute(RECEIPTS + " WHERE b.user_id=? ORDER BY b.booked_at DESC,b.id DESC", (user["id"],))
+        rows = db.execute(
+            RECEIPTS + " WHERE b.user_id=? ORDER BY b.booked_at DESC,b.id DESC",
+            (user["id"],),
+        )
         return [receipt_view(row) for row in rows]
 
 
@@ -47,11 +50,20 @@ def book(event_id: int, body: Purchase, request: Request, user=Depends(current_u
             raise HTTPException(409, "This event has already started")
         if body.tickets > event["seats_available"]:
             raise HTTPException(409, "Not enough seats are available")
-        db.execute("UPDATE events SET seats_available=seats_available-? WHERE id=?", (body.tickets, event_id))
+        db.execute(
+            "UPDATE events SET seats_available=seats_available-? WHERE id=?",
+            (body.tickets, event_id),
+        )
         cursor = db.execute(
             """INSERT INTO bookings(user_id,event_id,tickets,total_minor,booked_at,status)
                VALUES(?,?,?,?,?,'confirmed')""",
-            (user["id"], event_id, body.tickets, event["price_minor"] * body.tickets, now),
+            (
+                user["id"],
+                event_id,
+                body.tickets,
+                event["price_minor"] * body.tickets,
+                now,
+            ),
         )
         return receipt_view(booking_row(db, cursor.lastrowid))
 
@@ -67,5 +79,8 @@ def cancel(booking_id: int, request: Request, user=Depends(current_user)):
         if row["starts_at"] <= timestamp(request.app.state.clock()):
             raise HTTPException(409, "The event has started; cancellation is closed")
         db.execute("UPDATE bookings SET status='cancelled' WHERE id=?", (booking_id,))
-        db.execute("UPDATE events SET seats_available=seats_available+? WHERE id=?", (row["tickets"], row["event_id"]))
+        db.execute(
+            "UPDATE events SET seats_available=seats_available+? WHERE id=?",
+            (row["tickets"], row["event_id"]),
+        )
         return receipt_view(booking_row(db, booking_id))

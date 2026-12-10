@@ -27,7 +27,10 @@ def create_app(database: Path, clock=utc_now, frontend_dist: Path | None = None)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, error: RequestValidationError):
-        messages = [f"{'.'.join(map(str, item['loc'][1:]))}: {item['msg']}" for item in error.errors()]
+        messages = [
+            f"{'.'.join(map(str, item['loc'][1:]))}: {item['msg']}"
+            for item in error.errors()
+        ]
         return JSONResponse(status_code=422, content={"detail": " | ".join(messages)})
 
     if frontend_dist and (frontend_dist / "index.html").is_file():

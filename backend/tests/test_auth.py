@@ -25,19 +25,32 @@ class AuthenticationTests(ApiCase):
         self.register()
         for email in ("reader@example.test", "unknown@example.test"):
             body = {**self.credentials(email), "password": "incorrect-password"}
-            self.assertEqual(401, self.client.post("/api/auth/login", json=body).status_code)
+            self.assertEqual(
+                401, self.client.post("/api/auth/login", json=body).status_code
+            )
 
     def test_registration_rejects_role_input_and_invalid_fields(self):
-        for changes in ({"role": "admin"}, {"email": "missing-at"}, {"password": "tiny"}):
+        for changes in (
+            {"role": "admin"},
+            {"email": "missing-at"},
+            {"password": "tiny"},
+        ):
             with self.subTest(changes=list(changes)):
                 data = {**self.credentials(), **changes}
-                self.assertEqual(422, self.client.post("/api/auth/register", json=data).status_code)
+                self.assertEqual(
+                    422, self.client.post("/api/auth/register", json=data).status_code
+                )
 
     def test_missing_invalid_and_expired_tokens_are_rejected(self):
         from datetime import timedelta
+
         self.register()
         valid = self.login()
         for headers in ({}, {"Authorization": "Bearer invalid"}):
-            self.assertEqual(401, self.client.get("/api/auth/me", headers=headers).status_code)
+            self.assertEqual(
+                401, self.client.get("/api/auth/me", headers=headers).status_code
+            )
         self.now += timedelta(days=2)
-        self.assertEqual(401, self.client.get("/api/auth/me", headers=valid).status_code)
+        self.assertEqual(
+            401, self.client.get("/api/auth/me", headers=valid).status_code
+        )
