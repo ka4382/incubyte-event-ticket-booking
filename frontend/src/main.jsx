@@ -16,11 +16,13 @@ function App() {
   const [session,setSession] = useState(getSession);
   const [view,setView] = useState('Explore');
   const [filters,setFilters] = useState({});
-  const [state,setState] = useState({loading:true,rows:[],error:''});
+  const [loaded,setState] = useState({loading:true,rows:[],error:''});
   const [choice,setChoice] = useState(null);
   const [message,setMessage] = useState('');
   const [revision,setRevision] = useState(0);
   const [now,setNow] = useState(Date.now);
+  const path=view==='My bookings'?'/bookings/me':view==='Manage'?'/admin/events':'/events/search?'+requestFilters(filters);
+  const state=loaded.path===path?loaded:{loading:true,rows:[],error:''};
   const refresh = ()=>setRevision(v=>v+1);
   const logout = useCallback((msg='')=>{
     sessionStorage.removeItem('ticket.session'); setSession(null); setView('Explore');
@@ -34,17 +36,16 @@ function App() {
   useEffect(()=>{
     if (!session) return;
     const controller=new AbortController();
-    const path=view==='My bookings'?'/bookings/me':view==='Manage'?'/admin/events':'/events/search?'+requestFilters(filters);
-    setState({loading:true,rows:[],error:''});
+    setState({path,loading:true,rows:[],error:''});
     api(path,{token:session.access_token,signal:controller.signal}).then(rows=>{
-      if (!controller.signal.aborted) setState({loading:false,rows,error:''});
+      if (!controller.signal.aborted) setState({path,loading:false,rows,error:''});
     }).catch(err=>{
       if(controller.signal.aborted)return;
       if(err.status===401) logout('Your session expired. Sign in again.');
-      else setState({loading:false,rows:[],error:err.message});
+      else setState({path,loading:false,rows:[],error:err.message});
     });
     return ()=>controller.abort();
-  },[view,filters,revision,session,logout]);
+  },[path,revision,session,logout]);
   if(!session) return <Account message={message} onSignIn={s=>{
     sessionStorage.setItem('ticket.session',JSON.stringify(s));setSession(s);setMessage('');setView('Explore');
   }}/>;
@@ -52,6 +53,7 @@ function App() {
   const title=bookingView?'My bookings':manage?'Manage events':"What's on";
   const activate=(kind,item)=>setChoice({kind,item});
   function navigate(v) {
+    if (v===view) return;
     setView(v);setFilters({});setMessage('');
   }
   return <><header className="topbar"><div className="top-inner"><Brand/>
