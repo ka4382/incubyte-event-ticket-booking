@@ -1,0 +1,14 @@
+**
+!.dockerignore
+!Dockerfile
+!requirements.txt
+!backend/
+!backend/*.py
+!backend/schema.sql
+!frontend/
+!frontend/index.html
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/vite.config.js
+!frontend/src/
+!frontend/src/**

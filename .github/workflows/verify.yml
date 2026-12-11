@@ -23,3 +23,9 @@ jobs:
       - run: npm run build --prefix frontend
       - run: python -m playwright install --with-deps chromium
       - run: python -m unittest discover -s browser_tests -v
+      - name: Build and start the deployment image
+        run: |
+          docker build -t ticket-desk .
+          docker run -d --name ticket-desk -p 127.0.0.1:8080:8000 -v ticket-data:/data ticket-desk
+          curl --fail --retry 15 --retry-connrefused --retry-delay 1 http://localhost:8080/ -o /dev/null
+          docker exec ticket-desk python -c "import sqlite3; db = sqlite3.connect('file:/data/tickets.sqlite3?mode=ro', uri=True); assert db.execute('SELECT COUNT(*) FROM events').fetchone()[0] == 4"
