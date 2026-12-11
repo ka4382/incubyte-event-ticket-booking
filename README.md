@@ -2,6 +2,8 @@
 
 A full-stack event ticket booking application built for the Incubyte Software Craftsperson Apprenticeship kata. Attendees can search events, reserve multiple tickets, review the amount they paid, and cancel before the event starts. Staff can manage events and release additional seats.
 
+[Open the live Ticket Desk demo](https://ticket-desk-production.up.railway.app/). Choose **Create account** to explore events, book tickets, and cancel a booking.
+
 ![Upcoming events in Ticket Desk](docs/screenshots/events-desktop.png)
 
 ## Run it on Windows
