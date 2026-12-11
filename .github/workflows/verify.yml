@@ -27,5 +27,5 @@ jobs:
         run: |
           docker build -t ticket-desk .
           docker run -d --name ticket-desk -p 127.0.0.1:8080:8000 -v ticket-data:/data ticket-desk
-          curl --fail --retry 15 --retry-connrefused --retry-delay 1 http://localhost:8080/ -o /dev/null
+          curl --fail --retry 15 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/ -o /dev/null || { docker logs ticket-desk; exit 1; }
           docker exec ticket-desk python -c "import sqlite3; db = sqlite3.connect('file:/data/tickets.sqlite3?mode=ro', uri=True); assert db.execute('SELECT COUNT(*) FROM events').fetchone()[0] == 4"
